@@ -54,4 +54,5 @@ jobs:
             docker compose -f docker-compose.yml -f docker-compose.prod.yml up --build -d
             docker compose -f docker-compose.yml -f docker-compose.prod.yml exec -T db sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -v ON_ERROR_STOP=1 -c "CREATE SCHEMA IF NOT EXISTS ar;"'
             docker compose -f docker-compose.yml -f docker-compose.prod.yml exec -T app python manage.py migrate --noinput
+            docker compose -f docker-compose.yml -f docker-compose.prod.yml exec -T app python manage.py collectstatic --noinput
           EOF

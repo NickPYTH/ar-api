@@ -14,3 +14,4 @@ xlsxwriter
 Pillow
 python-dotenv
 django-cors-headers
+gunicorn==22.0.0

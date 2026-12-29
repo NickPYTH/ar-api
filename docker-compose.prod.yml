@@ -18,6 +18,7 @@ services:
       - .env
     environment:
       DB_HOST: db
+    command: ["gunicorn", "AR_API.wsgi:application", "--bind", "0.0.0.0:7777", "--workers", "2", "--timeout", "60"]
     depends_on:
       db:
         condition: service_healthy
