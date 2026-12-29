@@ -3,6 +3,7 @@ from rest_framework import viewsets, status
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 
+from api.helpers import ensure_profile
 from api.models.calculatedTest import CalculatedTest
 from api.models.course import Course
 from api.models.profile import Profile
@@ -17,6 +18,12 @@ class CourseViewSet(viewsets.ModelViewSet):
     serializer_class = CourseSerializer
     permission_classes = [IsAuthenticated]
 
+    def get_serializer_context(self):
+        context = super().get_serializer_context()
+        user = self.request.user
+        context['include_correct'] = bool(user and user.is_authenticated and user.is_staff)
+        return context
+
     def create(self, request, *args, **kwargs):
         id = request.data.get('id')
         if id is None:
@@ -29,10 +36,10 @@ class CourseViewSet(viewsets.ModelViewSet):
         return Response(response, status=status.HTTP_200_OK)
 
     def retrieve(self, request, *args, **kwargs):
-        profile = Profile.objects.get(user=request.user)
+        profile = ensure_profile(request.user)
         queryset = Course.objects.all()
         course = get_object_or_404(queryset, pk=kwargs.get("pk"))
-        serializer = CourseSerializer(course, context={'request': request})
+        serializer = CourseSerializer(course, context=self.get_serializer_context())
 
         for theory in serializer["theories"].value:
             if len(TheoryStudent.objects.filter(student=profile, theory=Theory.objects.get(id=theory["id"]))) > 0:
@@ -59,7 +66,7 @@ class CourseViewSet(viewsets.ModelViewSet):
         return Response(serializer.data, status=status.HTTP_200_OK)
 
     def list(self, request, *args, **kwargs):
-        profile = Profile.objects.get(user=request.user)
+        profile = ensure_profile(request.user)
         courses = Course.objects.all()
         response = []
         for course in courses:
@@ -79,7 +86,7 @@ class CourseViewSet(viewsets.ModelViewSet):
                 if CalculatedTest.objects.filter(user=request.user, test=test).count() != 0:
                     best_test_result = CalculatedTest.objects.filter(user=request.user, test=test).order_by(
                         "-user_points").first()
-                if best_test_result is not None:
+                if best_test_result is not None and best_test_result.max_points:
                     if test.pass_line <= (best_test_result.user_points / best_test_result.max_points):
                         current_points += best_test_result.user_points
 

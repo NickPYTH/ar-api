@@ -8,7 +8,19 @@ class GroupSerializer(serializers.ModelSerializer):
 
 class UserSerializer(serializers.HyperlinkedModelSerializer):
     groups = GroupSerializer(many=True, read_only=True)
+    student_groups = serializers.SerializerMethodField()
 
     class Meta:
         model = User
-        fields = ('id', 'username', 'email', 'groups')
+        fields = ('id', 'username', 'email', 'groups', 'student_groups')
+
+    def get_student_groups(self, obj):
+        from api.models.profile import Profile
+        from api.models.studentGroup import StudentGroup
+        profile = Profile.objects.filter(user=obj).first()
+        if not profile:
+            return []
+        return [
+            {'id': group.id, 'name': group.name}
+            for group in StudentGroup.objects.filter(students=profile)
+        ]

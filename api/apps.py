@@ -6,3 +6,5 @@ class ApiConfig(AppConfig):
     name = 'api'
     verbose_name = "Основные справочники"
 
+    def ready(self):
+        from api import signals  # noqa: F401

@@ -9,4 +9,4 @@ class TestSerializer(serializers.HyperlinkedModelSerializer):
 
     class Meta:
         model = Test
-        fields = ('id', 'title', 'description', 'pub_date', 'author', 'questions', 'order', 'time')
+        fields = ('id', 'title', 'description', 'pub_date', 'author', 'questions', 'order', 'time', 'pass_line')

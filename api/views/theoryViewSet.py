@@ -50,9 +50,11 @@ class TheoryViewSet(viewsets.ModelViewSet):
             article = Theory(title=title, body=body)
         article.save()
         course = Course.objects.get(id=course_id)
+        created = id is None
         course.theories.add(article)
         course.save()
-        article.order = course.theories.count() - 1
-        article.save()
+        if created:
+            article.order = course.theories.count() - 1
+            article.save()
 
         return HttpResponse(status=status.HTTP_201_CREATED)

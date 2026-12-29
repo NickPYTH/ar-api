@@ -9,6 +9,7 @@ from api.models.calculatedTest import CalculatedTest
 from api.models.course import Course
 from api.models.profile import Profile
 from api.models.question import Question
+from api.models.questionImage import QuestionImage
 from api.models.test_user_question_answer import TestUserQuestionAnswer
 from api.models.studentGroup import StudentGroup
 from api.models.test import Test
@@ -112,3 +113,10 @@ class QuestionAnswerAdmin(admin.ModelAdmin):
 
 
 admin.site.register(TestUserQuestionAnswer, QuestionAnswerAdmin)
+
+
+class QuestionImageAdmin(admin.ModelAdmin):
+    pass
+
+
+admin.site.register(QuestionImage, QuestionImageAdmin)
