@@ -3,14 +3,14 @@ name: CI/CD
 on:
   push:
     branches:
-      - master
+      - prod
 
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout code
-        uses: actions/checkout@v2
+        uses: actions/checkout@v4
 
       - name: Build Docker image
         run: docker build -t ar-admin .
@@ -23,10 +23,26 @@ jobs:
         env:
           SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
         run: |
-          echo "$SSH_PRIVATE_KEY" > private_key
-          chmod 600 private_key
-          ssh -o StrictHostKeyChecking=no -i private_key root@91.210.169.206 << 'EOF'
-            cd /root/ar-admin-api
-            git pull
-            docker compose up --build -d
+          set -euo pipefail
+          if [ -z "${SSH_PRIVATE_KEY}" ]; then
+            echo "Missing GitHub Actions secret SSH_PRIVATE_KEY"
+            exit 1
+          fi
+          mkdir -p ~/.ssh
+          printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          ssh-keyscan -H 109.196.99.247 >> ~/.ssh/known_hosts
+          ssh -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes root@109.196.99.247 'bash -s' << 'EOF'
+            set -euo pipefail
+            if [ ! -d /opt/ar-api/.git ]; then
+              git clone -b prod https://github.com/NickPYTH/ar-api.git /opt/ar-api
+            fi
+            cd /opt/ar-api
+            git fetch origin prod
+            git checkout prod
+            git reset --hard origin/prod
+            test -f .env
+            docker compose -f docker-compose.yml -f docker-compose.prod.yml up --build -d
+            docker compose -f docker-compose.yml -f docker-compose.prod.yml exec -T db sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -v ON_ERROR_STOP=1 -c "CREATE SCHEMA IF NOT EXISTS ar;"'
+            docker compose -f docker-compose.yml -f docker-compose.prod.yml exec -T app python manage.py migrate --noinput
           EOF

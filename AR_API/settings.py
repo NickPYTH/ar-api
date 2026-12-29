@@ -56,7 +56,8 @@ CORS_ALLOWED_ORIGINS = [
     'http://localhost:3002',
     'http://127.0.0.1:3002',
     'http://91.210.169.206:6767',
-    'https://ar-ucheba.ru'
+    'https://ar-ucheba.ru',
+    'http://109.196.99.247:6767',
 ]
 
 ROOT_URLCONF = 'AR_API.urls'
