@@ -17,6 +17,7 @@ from api.views.studentGroupViewSet import StudentGroupViewSet
 from api.views.testViewSet import TestViewSet
 from api.views.theoryViewSet import TheoryViewSet
 from api.views.theory_studentViewSet import TheoryAndStudentViewSet
+from api.views.userAdminViewSet import UserAdminViewSet
 
 router = routers.DefaultRouter() # upd
 router.register(r'profiles', ProfileViewSet)
@@ -33,6 +34,7 @@ router.register(r'courses', CourseViewSet)
 router.register(r'theories', TheoryViewSet)
 router.register(r'theoryAndStudent', TheoryAndStudentViewSet)
 router.register(r'studentGroups', StudentGroupViewSet)
+router.register(r'users', UserAdminViewSet)
 
 urlpatterns = [
     path('analytics/', AnalyticsView.as_view()),

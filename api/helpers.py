@@ -18,6 +18,10 @@ def ensure_profile(user):
     return profile
 
 
+def is_teacher(user):
+    return bool(user and user.is_authenticated and user.is_staff)
+
+
 def ensure_default_achievements():
     for code, title, description in DEFAULT_ACHIEVEMENTS:
         Achievement.objects.get_or_create(
